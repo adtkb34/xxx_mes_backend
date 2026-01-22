@@ -23,7 +23,7 @@ import org.springframework.beans.factory.annotation.Autowired;
 import java.util.List;
 import java.util.concurrent.atomic.AtomicLong;
 
-import static com.metoak.mes.common.util.SnParseUtil.parseAndValidateSnSequence;
+import static com.metoak.mes.common.util.SnParseUtil.generateSn;
 import static org.junit.Assert.*;
 import static org.mockito.Mockito.*;
 
@@ -43,70 +43,190 @@ public class MaterialServiceTest {
     @InjectMocks
     private MaterialServiceImpl service;
 
+    @Test
+    void testGenerateSn_case1() {
+        String originSn = "ABC19999999999999999999999999";
+        int count = 5;
+
+        List<String> sns = generateSn(originSn, count);
+
+        assertEquals(5, sns.size());
+        assertEquals("ABC19999999999999999999999999", sns.get(0));
+        assertEquals("ABC20000000000000000000000000", sns.get(1));
+        assertEquals("ABC20000000000000000000000001", sns.get(2));
+        assertEquals("ABC20000000000000000000000002", sns.get(3));
+        assertEquals("ABC20000000000000000000000003", sns.get(4));
+    }
+
+    @Test
+    void testGenerateSn_case2() {
+        String originSn = "ABC99999999999999999999999999";
+        int count = 5;
+
+        MOException ex = assertThrows(MOException.class, () -> {
+            generateSn(originSn, count);
+        });
+
+        assertEquals(ResultCodeEnum.SN_SEQUENCE_EXCEEDS_MAX_LENGTH.getCode(), ex.getCode());
+    }
+
+    @Test
+    void testGenerateSn_normal() {
+        String originSn = "ABC009";
+        int count = 5;
+
+        List<String> sns = generateSn(originSn, count);
+
+        assertEquals(5, sns.size());
+        assertEquals("ABC009", sns.get(0));
+        assertEquals("ABC010", sns.get(1));
+        assertEquals("ABC011", sns.get(2));
+        assertEquals("ABC012", sns.get(3));
+        assertEquals("ABC013", sns.get(4));
+    }
 //
 //    @InjectMocks
 //    private MaterialServiceImpl service;
 
-    @Test
-    void should_parse_valid_sn_sequence() {
-        // given
-        String originSn = "ABC0007";
-        int count = 3;
-
-        // when
-        SnSequence seq = parseAndValidateSnSequence(originSn, count);
-
-        // then
-        assertEquals("ABC", seq.getPrefix());
-        assertEquals(7, seq.getStart());
-        assertEquals(4, seq.getLength());
-    }
-
-
-    @Test
-    void should_throw_when_sn_sequence_exceeds_max_length() {
-        // given: 0099, count=2 → 0100（溢出）
-        String originSn = "ABC99";
-        int count = 2;
-
-        // when
-        MOException ex = assertThrows(
-                MOException.class,
-                () -> parseAndValidateSnSequence(originSn, count)
-        );
-
-        // then
-        assertEquals(
-                ResultCodeEnum.SN_SEQUENCE_EXCEEDS_MAX_LENGTH.getCode(),
-                ex.getCode()
-        );
-    }
-
-
-    @Test
-    void should_throw_when_sn_has_no_numeric_suffix() {
-        // given
-        String originSn = "ABC";
-        int count = 1;
-
-        // when
-        MOException ex = assertThrows(
-                MOException.class,
-                () -> parseAndValidateSnSequence(originSn, count)
-        );
-
-        // then
-        assertEquals(
-                ResultCodeEnum.INVALID_SN_FORMAT.getCode(),
-                ex.getCode()
-        );
-    }
+//    @Test
+//    void should_parse_valid_sn_sequence() {
+//        // given
+//        String originSn = "ABC0007";
+//        int count = 3;
+//
+//        // when
+//        SnSequence seq = parseAndValidateSnSequence(originSn, count);
+//
+//        // then
+//        assertEquals("ABC00", seq.getPrefix());
+//        assertEquals(7, seq.getStart());
+//        assertEquals(2, seq.getLength());
+//    }
+//
+//
+//    @Test
+//    void should_throw_when_sn_sequence_exceeds_max_length() {
+//        // given: 0099, count=2 → 0100（溢出）
+//        String originSn = "ABC99";
+//        int count = 2;
+//
+//        // when
+//        MOException ex = assertThrows(
+//                MOException.class,
+//                () -> parseAndValidateSnSequence(originSn, count)
+//        );
+//
+//        // then
+//        assertEquals(
+//                ResultCodeEnum.INVALID_SN_FORMAT.getCode(),
+//                ex.getCode()
+//        );
+//    }
+//
+//
+//    @Test
+//    void should_throw_when_sn_has_no_numeric_suffix() {
+//        // given
+//        String originSn = "ABC";
+//        int count = 1;
+//
+//        // when
+//        MOException ex = assertThrows(
+//                MOException.class,
+//                () -> parseAndValidateSnSequence(originSn, count)
+//        );
+//
+//        // then
+//        assertEquals(
+//                ResultCodeEnum.INVALID_SN_FORMAT.getCode(),
+//                ex.getCode()
+//        );
+//    }
+//
+//    @Test
+//    void should_throw_invalid_sn_format_when_count_exceeds_sn_tail_length() {
+//        // given
+//        String originSn = "ABC99";
+//        int count = 1;
+//
+//        // when
+//        MOException ex = assertThrows(
+//                MOException.class,
+//                () -> parseAndValidateSnSequence(originSn, count)
+//        );
+//
+//        // then
+//        assertEquals(
+//                ResultCodeEnum.INVALID_SN_FORMAT.getCode(),
+//                ex.getCode()
+//        );
+//    }
+//
+////    @Test
+////    void should_throw_invalid_sn_format_when_count_exceeds_sn_tail_length_() {
+////        // given
+////        String originSn = "ABC123456789123456789123456789";
+////        int count = 999;
+////
+////        // when
+//////        MOException ex = assertThrows(
+//////                MOException.class,
+//////                () -> parseAndValidateSnSequence(originSn, count)
+//////        );
+////        parseAndValidateSnSequence(originSn, count);
+////
+//////        // then
+//////        assertEquals(
+//////                ResultCodeEnum.INVALID_SN_FORMAT.getCode(),
+//////                ex.getCode()
+//////        );
+////    }
+//
+////    @Test
+////    void should_throw_invalid_sn_format_when_count_exceeds_sn_tail_length__() {
+////        // given
+////        String originSn = "ABC99999999999999999999999999";
+////        int count = 999;
+////
+////        // when
+//////        MOException ex = assertThrows(
+//////                MOException.class,
+//////                () -> parseAndValidateSnSequence(originSn, count)
+//////        );
+////        parseAndValidateSnSequence(originSn, count);
+////
+//////        // then
+//////        assertEquals(
+//////                ResultCodeEnum.INVALID_SN_FORMAT.getCode(),
+//////                ex.getCode()
+//////        );
+////    }
+//
+////    @Test
+////    void should_throw_invalid_sn_format_when_count_exceeds_sn_tail_length___() {
+////        // given
+////        String originSn = "ABC19999999999999999999999999";
+////        int count = 999;
+////
+////        // when
+//////        MOException ex = assertThrows(
+//////                MOException.class,
+//////                () -> parseAndValidateSnSequence(originSn, count)
+//////        );
+////        parseAndValidateSnSequence(originSn, count);
+////
+//////        // then
+//////        assertEquals(
+//////                ResultCodeEnum.INVALID_SN_FORMAT.getCode(),
+//////                ex.getCode()
+//////        );
+////    }
 
     @Test
     void should_add_material_binding_successfully() {
         // given
         ProductionRecordDto dto = new ProductionRecordDto();
-        dto.setProductSn("ABC0007");
+        dto.setProductSn("3616215-P1202601120001");
         dto.setProductBatchNo("BATCH001");
         dto.setCount(3);
 
@@ -142,9 +262,9 @@ public class MaterialServiceTest {
 
         List<MoMaterialBinding> saved = captor.getAllValues();
 
-        assertEquals("ABC0007", saved.get(0).getCameraSn());
-        assertEquals("ABC0008", saved.get(1).getCameraSn());
-        assertEquals("ABC0009", saved.get(2).getCameraSn());
+        assertEquals("3616215-P1202601120001", saved.get(0).getCameraSn());
+        assertEquals("3616215-P1202601120002", saved.get(1).getCameraSn());
+        assertEquals("3616215-P1202601120003", saved.get(2).getCameraSn());
 
         saved.forEach(m -> {
             assertEquals("BATCH001", m.getCameraBatch());

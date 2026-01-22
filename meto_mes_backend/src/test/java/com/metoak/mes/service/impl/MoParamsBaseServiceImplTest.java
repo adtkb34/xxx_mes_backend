@@ -707,8 +707,8 @@ public class MoParamsBaseServiceImplTest {
         assertNotNull(result);
 
         ParamsContainer params = result.getData().getParams();
-        assertNotNull(params.getFlow());
-        assertEquals("100", params.getFlow().getId());
+        assertNotNull(params.getGeneral());
+        assertEquals("100", params.getGeneral().getId());
     }
 
     @Test

@@ -20,7 +20,8 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.regex.Pattern;
 
-import static com.metoak.mes.common.util.SnParseUtil.parseAndValidateSnSequence;
+import static com.metoak.mes.common.util.SnParseUtil.generateSn;
+
 
 @Slf4j
 @Service
@@ -52,15 +53,8 @@ public class MaterialServiceImpl implements IMaterialService {
         if (productSn == null || materialCode == null || count == null) {
             throw new MOException(MESSAGE_PARAM_MISSING, CODE_PARAM_MISSING);
         }
-        SnSequence snSequence = parseAndValidateSnSequence(productSn, count);
 
-        List<String> deletedSnList = new ArrayList<>();
-
-        int i = 0;
-        do {
-            deletedSnList.add(SnParseUtil.generateSn(snSequence, i));
-            i++;
-        } while (i < count);
+        List<String> deletedSnList = generateSn(productSn, count);
 
         return deleteBySNAndMaterialCode(deletedSnList, materialCode.trim());
     }

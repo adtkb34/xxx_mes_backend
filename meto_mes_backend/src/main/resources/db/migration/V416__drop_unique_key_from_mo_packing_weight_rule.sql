@@ -1,0 +1,2 @@
+ALTER TABLE mo_packing_weight_rule
+DROP INDEX uk_packing_weight_rule_code;

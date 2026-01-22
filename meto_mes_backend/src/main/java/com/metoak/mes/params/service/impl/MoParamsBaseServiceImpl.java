@@ -278,7 +278,7 @@ public class MoParamsBaseServiceImpl extends ServiceImpl<MoParamsBaseMapper, MoP
         ParamsContainer container = new ParamsContainer();
 
         if (id != null) {
-            container.setFlow(
+            container.setGeneral(
                     buildNodeByDetailId(id)
             );
         }

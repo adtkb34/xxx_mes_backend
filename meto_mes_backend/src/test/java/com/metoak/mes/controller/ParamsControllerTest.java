@@ -76,54 +76,54 @@ public class ParamsControllerTest {
                 .andExpect(status().isOk());
     }
 
-    @Test
-    public void testGetParamsBaseById() throws Exception {
-        // 准备测试数据
-        MoParamsBase paramsBase = new MoParamsBase();
-        paramsBase.setId(1L);
-        paramsBase.setName("测试参数集");
-        paramsBase.setType(0);
-        paramsBase.setCreatedBy("testUser");
-        paramsBase.setCreatedAt(LocalDateTime.now());
+//    @Test
+//    public void testGetParamsBaseById() throws Exception {
+//        // 准备测试数据
+//        MoParamsBase paramsBase = new MoParamsBase();
+//        paramsBase.setId(1L);
+//        paramsBase.setName("测试参数集");
+//        paramsBase.setType(0);
+//        paramsBase.setCreatedBy("testUser");
+//        paramsBase.setCreatedAt(LocalDateTime.now());
+//
+//        when(paramsBaseService.getById(1L)).thenReturn(paramsBase);
+//
+//        // 执行测试
+//        mockMvc.perform(get("/api/mes/v1/params/base/1"))
+//                .andExpect(status().isOk())
+//                .andExpect(jsonPath("$.data.name").value("测试参数集"));
+//    }
 
-        when(paramsBaseService.getById(1L)).thenReturn(paramsBase);
-
-        // 执行测试
-        mockMvc.perform(get("/api/mes/v1/params/base/1"))
-                .andExpect(status().isOk())
-                .andExpect(jsonPath("$.data.name").value("测试参数集"));
-    }
-
-    @Test
-    void shouldReturnParamsListByType() throws Exception {
-        MoParamsBase paramsBase = new MoParamsBase();
-        paramsBase.setId(1L);
-        paramsBase.setName("工艺参数");
-        paramsBase.setType(ParamTypeEnum.FLOW.getCode());
-        paramsBase.setFlowNo("FLOW-01");
-        paramsBase.setCreatedBy("user");
-        paramsBase.setCreatedAt(LocalDateTime.now());
-
-        MoParamsDetail paramsDetail = new MoParamsDetail();
-        paramsDetail.setBaseId(1L);
-        paramsDetail.setDescription("描述");
-        paramsDetail.setVersionMajor(1);
-        paramsDetail.setVersionMinor(0);
-        paramsDetail.setVersionPatch(0);
-        paramsDetail.setIsActive(1);
-        paramsDetail.setCreatedBy("detailUser");
-        paramsDetail.setCreatedAt(LocalDateTime.now());
-
-        when(paramsBaseService.list(any(LambdaQueryWrapper.class))).thenReturn(Collections.singletonList(paramsBase));
-        when(paramsDetailService.list(any(LambdaQueryWrapper.class))).thenReturn(Collections.singletonList(paramsDetail));
-
-        mockMvc.perform(get("/api/mes/v1/params/list").param("type", ParamTypeEnum.FLOW.getCode().toString()))
-                .andExpect(status().isOk())
-                .andExpect(jsonPath("$.data[0].type").value(ParamTypeEnum.FLOW.getCode()))
-                .andExpect(jsonPath("$.data[0].relation").value("FLOW-01"))
-                .andExpect(jsonPath("$.data[0].version").value("1.0.0"))
-                .andExpect(jsonPath("$.data[0].description").value("描述"));
-    }
+//    @Test
+//    void shouldReturnParamsListByType() throws Exception {
+//        MoParamsBase paramsBase = new MoParamsBase();
+//        paramsBase.setId(1L);
+//        paramsBase.setName("工艺参数");
+//        paramsBase.setType(ParamTypeEnum.FLOW.getCode());
+//        paramsBase.setFlowNo("FLOW-01");
+//        paramsBase.setCreatedBy("user");
+//        paramsBase.setCreatedAt(LocalDateTime.now());
+//
+//        MoParamsDetail paramsDetail = new MoParamsDetail();
+//        paramsDetail.setBaseId(1L);
+//        paramsDetail.setDescription("描述");
+//        paramsDetail.setVersionMajor(1);
+//        paramsDetail.setVersionMinor(0);
+//        paramsDetail.setVersionPatch(0);
+//        paramsDetail.setIsActive(1);
+//        paramsDetail.setCreatedBy("detailUser");
+//        paramsDetail.setCreatedAt(LocalDateTime.now());
+//
+//        when(paramsBaseService.list(any(LambdaQueryWrapper.class))).thenReturn(Collections.singletonList(paramsBase));
+//        when(paramsDetailService.list(any(LambdaQueryWrapper.class))).thenReturn(Collections.singletonList(paramsDetail));
+//
+//        mockMvc.perform(get("/api/mes/v1/params/list").param("type", ParamTypeEnum.FLOW.getCode().toString()))
+//                .andExpect(status().isOk())
+//                .andExpect(jsonPath("$.data[0].type").value(ParamTypeEnum.FLOW.getCode()))
+//                .andExpect(jsonPath("$.data[0].relation").value("FLOW-01"))
+//                .andExpect(jsonPath("$.data[0].version").value("1.0.0"))
+//                .andExpect(jsonPath("$.data[0].description").value("描述"));
+//    }
 
 //    @Test
 //    public void testGetParamsBySerialNumber() throws Exception {

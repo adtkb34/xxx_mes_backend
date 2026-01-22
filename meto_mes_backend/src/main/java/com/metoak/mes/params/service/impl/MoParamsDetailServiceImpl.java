@@ -26,6 +26,7 @@ import com.metoak.mes.service.IMoProduceOrderService;
 import com.metoak.mes.service.IMoWorkstageService;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
+import org.springframework.util.StringUtils;
 
 import java.time.LocalDateTime;
 import java.util.Comparator;
@@ -60,6 +61,8 @@ public class MoParamsDetailServiceImpl extends ServiceImpl<MoParamsDetailMapper,
 
     private final ObjectMapper objectMapper = new ObjectMapper();
 
+    private static final int DEFAULT_INACTIVE_STATUS = 0;
+
     @Override
     public Result<Long> saveDetail(ParamDetailCreateDto createDto) {
         JsonNode currentParams;
@@ -88,6 +91,33 @@ public class MoParamsDetailServiceImpl extends ServiceImpl<MoParamsDetailMapper,
         return Result.ok(paramsDetail.getId());
     }
 
+    @Override
+    public Long saveParamsWithHash(String params, String paramHash) {
+        try {
+            objectMapper.readTree(params);
+        } catch (JsonProcessingException e) {
+            throw new MOException(ResultCodeEnum.PARAMS_INVALID_JSON);
+        }
+
+        if (StringUtils.hasText(paramHash)) {
+            MoParamsDetail existingDetail = lambdaQuery()
+                    .eq(MoParamsDetail::getParamHash, paramHash)
+                    .one();
+            if (existingDetail != null) {
+                return existingDetail.getId();
+            }
+        }
+
+        MoParamsDetail paramsDetail = new MoParamsDetail();
+        paramsDetail.setParams(params);
+        paramsDetail.setParamHash(paramHash);
+        paramsDetail.setIsActive(DEFAULT_INACTIVE_STATUS);
+        paramsDetail.setCreatedAt(LocalDateTime.now());
+        save(paramsDetail);
+
+        return paramsDetail.getId();
+    }
+
     public List<MoParamsDetail> listByBaseId(Long baseId) {
         return lambdaQuery()
                 .eq(MoParamsDetail::getBaseId, baseId)
@@ -111,6 +141,9 @@ public class MoParamsDetailServiceImpl extends ServiceImpl<MoParamsDetailMapper,
         }
         if (ParamTypeEnum.WORK_ORDER.getCode().equals(type)) {
             return bindWorkOrder(base, detailId);
+        }
+        if (ParamTypeEnum.ENGINEERING.getCode().equals(type)) {
+            return true;
         }
         return false;
     }
