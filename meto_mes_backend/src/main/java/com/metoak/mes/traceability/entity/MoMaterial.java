@@ -14,6 +14,8 @@ public class MoMaterial {
     @TableId(type = IdType.AUTO)
     private Long id;
 
+    private Long k3Id;
+
     private String createOrgNumber;
     private String createOrgName;
     private String useOrgNumber;

@@ -31,10 +31,18 @@ public class MoMaterialServiceImpl extends ServiceImpl<MoMaterialMapper, MoMater
             return 0;
         }
 
-        // 仅拉取必要字段构建 key->id 映射，避免重复插入。
+        // 构建本地记录索引：优先用 K3 内码(k3Id)匹配更新；无 k3Id 的历史数据用(使用组织|物料编码)兜底。
         LambdaQueryWrapper<MoMaterial> wrapper = new LambdaQueryWrapper<>();
-        wrapper.select(MoMaterial::getId, MoMaterial::getUseOrgNumber, MoMaterial::getMaterialNumber);
+        wrapper.select(MoMaterial::getId, MoMaterial::getK3Id, MoMaterial::getUseOrgNumber, MoMaterial::getMaterialNumber);
         List<MoMaterial> existing = list(wrapper);
+
+        Map<Long, Long> k3IdToId = existing.stream()
+            .filter(m -> m.getK3Id() != null)
+            .collect(Collectors.toMap(
+                MoMaterial::getK3Id,
+                MoMaterial::getId,
+                (a, b) -> a
+            ));
 
         Map<String, Long> keyToId = existing.stream()
                 .filter(m -> m.getMaterialNumber() != null)
@@ -48,6 +56,7 @@ public class MoMaterialServiceImpl extends ServiceImpl<MoMaterialMapper, MoMater
                 .filter(v -> v.getMaterialNumber() != null && !v.getMaterialNumber().isBlank())
                 .map(v -> {
                     MoMaterial m = new MoMaterial();
+                    m.setK3Id(v.getK3Id());
                     m.setCreateOrgNumber(v.getCreateOrgNumber());
                     m.setCreateOrgName(v.getCreateOrgName());
                     m.setUseOrgNumber(v.getUseOrgNumber());
@@ -82,7 +91,13 @@ public class MoMaterialServiceImpl extends ServiceImpl<MoMaterialMapper, MoMater
                     m.setMoistureSensitiveLevel(v.getMoistureSensitiveLevel());
                     m.setIsUsed(v.getIsUsed());
 
-                    Long id = keyToId.get(keyOf(v.getUseOrgNumber(), v.getMaterialNumber()));
+                    Long id = null;
+                    if (v.getK3Id() != null) {
+                        id = k3IdToId.get(v.getK3Id());
+                    }
+                    if (id == null) {
+                        id = keyToId.get(keyOf(v.getUseOrgNumber(), v.getMaterialNumber()));
+                    }
                     if (id != null) {
                         m.setId(id);
                     }

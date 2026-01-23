@@ -12,6 +12,9 @@ import lombok.NoArgsConstructor;
 @AllArgsConstructor
 public class BdMaterialVo {
 
+    @JsonProperty("k3_id")
+    private Long k3Id;
+
     @JsonProperty("create_org_number")
     private String createOrgNumber;
 

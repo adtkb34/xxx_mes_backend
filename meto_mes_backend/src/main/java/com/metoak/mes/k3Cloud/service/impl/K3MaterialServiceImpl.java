@@ -19,6 +19,7 @@ import java.time.LocalDateTime;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
+import java.util.Objects;
 import java.util.stream.Collectors;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
@@ -102,8 +103,9 @@ public class K3MaterialServiceImpl implements IK3MaterialService {
                 "}"
         );
         return lists.stream()
+                .filter(Objects::nonNull)
                 .map(item -> String.valueOf(item.get(0)))
-                .toList();
+                .collect(Collectors.toList());
     }
 
     @Override
@@ -114,6 +116,9 @@ public class K3MaterialServiceImpl implements IK3MaterialService {
         // FieldKeys 依赖金蝶 K3Cloud 的 BD_MATERIAL 字段定义；若你们环境字段名不同，可在这里调整。
         // 目前按“创建组织/使用组织/物料分组/编码/名称/基本信息/重量尺寸/状态”选择了常见字段。
         String fieldKeys = String.join(",",
+                // 物料内码ID（用于同步更新）
+                "FMaterialId",
+
                 // 组织/分组
                 "FCreateOrgId.FNumber",
                 "FCreateOrgId.FName",
@@ -158,45 +163,64 @@ public class K3MaterialServiceImpl implements IK3MaterialService {
         );
         return lists.stream()
                 .map(row -> BdMaterialVo.builder()
-                        .createOrgNumber(asString(row, 0))
-                        .createOrgName(asString(row, 1))
-                        .useOrgNumber(asString(row, 2))
-                        .useOrgName(asString(row, 3))
-                        .materialGroupNumber(asString(row, 4))
-                        .materialGroupName(asString(row, 5))
-                        .materialNumber(asString(row, 6))
-                        .materialName(asString(row, 7))
+                                                .k3Id(asLong(row, 0))
+                                                .createOrgNumber(asString(row, 1))
+                                                .createOrgName(asString(row, 2))
+                                                .useOrgNumber(asString(row, 3))
+                                                .useOrgName(asString(row, 4))
+                                                .materialGroupNumber(asString(row, 5))
+                                                .materialGroupName(asString(row, 6))
+                                                .materialNumber(asString(row, 7))
+                                                .materialName(asString(row, 8))
                         // 当前 fieldKeys: FMnemonicCode
-                        .helpCode(asString(row, 8))
-                        .oldMaterialNumber(asString(row, 9))
-                        .barcode(asString(row, 10))
-                        .description(asString(row, 11))
+                                                .helpCode(asString(row, 9))
+                                                .oldMaterialNumber(asString(row, 10))
+                                                .barcode(asString(row, 11))
+                                                .description(asString(row, 12))
 
                         // 当前 fieldKeys: FErpClsID / FCONFIGTYPE / FFeatureItem / FSuite
-                        .materialProperty(asString(row, 12))
-                        .configProduction(asString(row, 13))
-                        .featureItemChild(asString(row, 14))
-                        .suite(asString(row, 15))
+                                                .materialProperty(asString(row, 13))
+                                                .configProduction(asString(row, 14))
+                                                .featureItemChild(asString(row, 15))
+                                                .suite(asString(row, 16))
 
-                        .specification(asString(row, 16))
-                        .baseUnit(asString(row, 17))
+                                                .specification(asString(row, 17))
+                                                .baseUnit(asString(row, 18))
 
-                        .netWeight(asString(row, 18))
-                        .grossWeight(asString(row, 19))
-                        .weightUnit(asString(row, 20))
-                        .length(asString(row, 21))
-                        .width(asString(row, 22))
-                        .height(asString(row, 23))
-                        .volume(asString(row, 24))
+                                                .netWeight(asString(row, 19))
+                                                .grossWeight(asString(row, 20))
+                                                .weightUnit(asString(row, 21))
+                                                .length(asString(row, 22))
+                                                .width(asString(row, 23))
+                                                .height(asString(row, 24))
+                                                .volume(asString(row, 25))
 
                         // 当前 fieldKeys: FVOLUMEUNITID.FName（如需“尺寸单位”，应改为 FSizeUnitId.FName）
-                        .sizeUnit(asString(row, 25))
+                                                .sizeUnit(asString(row, 26))
 
-                        .documentStatus(asString(row, 26))
-                        .forbidStatus(asString(row, 27))
+                                                .documentStatus(asString(row, 27))
+                                                .forbidStatus(asString(row, 28))
                         .build())
-                .toList();
+                                .collect(Collectors.toList());
     }
+
+        private Long asLong(List<Object> row, int index) {
+                if (row == null || index < 0 || index >= row.size()) {
+                        return null;
+                }
+                Object value = row.get(index);
+                if (value == null) {
+                        return null;
+                }
+                if (value instanceof Number) {
+                        return ((Number) value).longValue();
+                }
+                try {
+                        return Long.parseLong(String.valueOf(value));
+                } catch (Exception ignored) {
+                        return null;
+                }
+        }
 
     private String asString(List<Object> row, int index) {
         if (row == null || index < 0 || index >= row.size()) {
