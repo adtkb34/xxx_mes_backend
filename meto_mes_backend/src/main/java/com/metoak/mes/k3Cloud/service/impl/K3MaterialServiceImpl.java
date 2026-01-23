@@ -60,20 +60,34 @@ public class K3MaterialServiceImpl implements IK3MaterialService {
         api = new K3CloudApi();
         List<List<Object>> lists = api.executeBillQuery("{\n" +
                 "  \"FormId\": \"ENG_BOM\",\n" +
-                "  \"FieldKeys\": \"FMATERIALIDCHILD.Fnumber, FMATERIALIDCHILD.Fname\",\n" +
+                "  \"FieldKeys\": \"FNumber, FMATERIALIDCHILD.Fnumber, FMATERIALIDCHILD.Fname, FQty, FForbidStatus, FMATERIALIDCHILD.FSPECIFICATION, FMaterialType, FSupplyType, FUnitID, FDOSAGETYPE, FFIXSCRAPQTY, FSCRAPRATE, FChildSupplyOrgId, FBOMID, FMEMO\",\n" +
                 "  \"FilterString\": \"FMaterialId.Fnumber='" + materialCode + "'\",\n" +
                 "}"
         );
+        System.out.println(lists);
         Map<String, MaterialVo> materialMap = lists.stream()
+                .filter(item -> item != null && item.size() >= 15) // 安全检查
                 .collect(Collectors.toMap(
-                        item -> (String) item.get(0),  // key: materialCode
+                        item -> (String) item.get(1),  // key: materialCode
                         item -> MaterialVo.builder()
-                                .materialCode((String) item.get(0))
-                                .materialName((String) item.get(1))
+                                .version(String.valueOf(item.get(0)))
+                                .materialCode(String.valueOf(item.get(1)))
+                                .materialName(String.valueOf(item.get(2)))
+                                .quantity(item.get(3) != null ? ((Number) item.get(3)).intValue() : null)
+                                .forbidStatus(String.valueOf(item.get(4)))
+                                .specification(String.valueOf(item.get(5)))
+                                .materialType(String.valueOf(item.get(6)))
+                                .supplyType(String.valueOf(item.get(7)))
+                                .unitId(String.valueOf(item.get(8)))
+                                .dosageType(String.valueOf(item.get(9)))
+                                .fixScrapQty(item.get(10) != null ? ((Number) item.get(10)).doubleValue() : null)
+                                .scrapRate(item.get(11) != null ? ((Number) item.get(11)).doubleValue() : null)
+                                .childSupplyOrgId(String.valueOf(item.get(12)))
+                                .bomId(String.valueOf(item.get(13)))
+                                .memo(String.valueOf(item.get(14)))
                                 .build(),
-                        (existing, replacement) -> existing  // 去重策略
+                        (existing, replacement) -> existing
                 ));
-
         return new ArrayList<>(materialMap.values());
     }
 
@@ -87,7 +101,7 @@ public class K3MaterialServiceImpl implements IK3MaterialService {
                 "}"
         );
         return lists.stream()
-                .map(item -> (String) item.get(0))
+                .map(item -> String.valueOf(item.get(0)))
                 .toList();
     }
 

@@ -4,21 +4,17 @@ import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
 import com.baomidou.mybatisplus.core.conditions.update.LambdaUpdateWrapper;
 import com.fasterxml.jackson.core.JsonProcessingException;
 import com.fasterxml.jackson.databind.ObjectMapper;
-import com.google.gson.Gson;
 import com.metoak.mes.common.annotate.FieldCodeMapper;
 import com.metoak.mes.common.MOException;
-import com.metoak.mes.common.dto.SnSequence;
 import com.metoak.mes.common.mapping.*;
-import com.metoak.mes.common.result.Result;
-import com.metoak.mes.common.util.AttrParamHasher;
 import com.metoak.mes.common.result.ResultCodeEnum;
 import com.metoak.mes.common.util.GroupingUtil;
-import com.metoak.mes.common.util.SnParseUtil;
 import com.metoak.mes.dto.*;
 import com.metoak.mes.entity.*;
 import com.metoak.mes.enums.StepMappingEnum;
-import com.metoak.mes.params.service.IMoParamsDetailService;
 import com.metoak.mes.service.*;
+import com.metoak.mes.workOrder.entity.MoProduceOrder;
+import com.metoak.mes.workOrder.service.IMoProduceOrderService;
 import org.springframework.context.ApplicationContext;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
@@ -29,11 +25,8 @@ import java.time.LocalDateTime;
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
-import java.util.regex.Matcher;
-import java.util.regex.Pattern;
 import java.util.stream.Collectors;
 
-import static com.metoak.mes.common.util.AttrParamHasher.toSortedJsonAndHash;
 import static com.metoak.mes.common.util.ProductionRecordValidator.parseIntOrThrow;
 import static com.metoak.mes.common.util.SnParseUtil.generateSn;
 import static com.metoak.mes.common.util.TimestampUtils.convertToDateTime;
@@ -124,20 +117,8 @@ public class ProcessStepProductionRecordsServiceImpl implements IProcessStepProd
     @Autowired
     private IMoProcessStepYieldService moProcessStepYieldService;
 
-    @Autowired
-    private IMoParamsDetailService moParamsDetailService;
-
     @Override
     public Long add(ProductionRecordDto productionRecordDto) {
-        AttrParamHasher.Result sortedJsonAndHash = toSortedJsonAndHash(productionRecordDto.getAttrKeyVals());
-        Long param_id = moParamsDetailService.saveParamsWithHash(sortedJsonAndHash.getJson(), sortedJsonAndHash.getHash());
-        List<Long> paramSetId = productionRecordDto.getParamSetId();
-
-        if (paramSetId == null) {
-            paramSetId = new ArrayList<>();
-            productionRecordDto.setParamSetId(paramSetId);
-        }
-        paramSetId.add(param_id);
         Long moProcessStepProductionResultId = createAndSaveProcessStepProductionResult(productionRecordDto);
 
         add_material_binding(productionRecordDto, moProcessStepProductionResultId);
@@ -168,23 +149,19 @@ public class ProcessStepProductionRecordsServiceImpl implements IProcessStepProd
         OutputDto output = productionRecordDto.getOutput();
         if (output != null) save_yield(output, moProcessStepProductionResultId);
 
-
-
         return 0L;
     }
 
     @Override
     public List<Long> binding(ProductionRecordDto productionRecordDto) {
         List<Long> Ids = new ArrayList<>();
-        TimeCalibrateResult timeCalibrateResult = updateTimeByPostTime(productionRecordDto.getStartTime(), productionRecordDto.getEndTime(), productionRecordDto.getPostTime());
         MoProcessStepProductionResult moProcessStepProductionResult = MoProcessStepProductionResult.builder().
                 stepType(productionRecordDto.getStepType()).
                 stepTypeNo(productionRecordDto.getStepTypeNo()).
                 productSn(productionRecordDto.getProductSn()).
                 productBatchNo(productionRecordDto.getProductBatchNo()).
-                startTime(timeCalibrateResult.getStartS()).
-                endTime(timeCalibrateResult.getEndS()).
-                postTime(timeCalibrateResult.getPostS()).
+                startTime(convertToDateTime(productionRecordDto.getStartTime())).
+                endTime(convertToDateTime(productionRecordDto.getEndTime())).
                 errorCode(Integer.parseInt(productionRecordDto.getErrorNo())).
                 ngReason(productionRecordDto.getError()).
                 softwareTool(productionRecordDto.getSoftwareTool()).
@@ -255,57 +232,6 @@ public class ProcessStepProductionRecordsServiceImpl implements IProcessStepProd
         Duration diff = Duration.between(post, serverCur);
         return start.plus(diff);
     }
-
-    public TimeCalibrateResult updateTimeByPostTime(
-            String startTime,
-            String endTime,
-            String postTime
-    ) {
-        LocalDateTime serverCur = LocalDateTime.now();
-
-        // 兜底：没有 startTime，直接按服务器时间
-        if (startTime == null || endTime == null) {
-            return TimeCalibrateResult
-                    .builder()
-                    .startS(serverCur)
-                    .endS(serverCur)
-                    .postS(serverCur)
-                    .build();
-        }
-        LocalDateTime startT = convertToDateTime(startTime); // Ts
-        LocalDateTime endT   = convertToDateTime(endTime);   // Te
-
-        // Gw = Te - Ts（业务耗时）
-        Duration gW = Duration.between(startT, endT);
-
-        LocalDateTime startS;
-        LocalDateTime endS;
-        // 服务器记录时间（固定）
-
-        // 情况 1：Tp 为空（完全信服务器）
-        if (postTime == null) {
-            startS = serverCur.minus(gW);
-            endS   = serverCur;
-        }
-        // 情况 2：Tp 不为空（时间校准）
-        else {
-            LocalDateTime postT = convertToDateTime(postTime); // Tp
-
-            // Gs = Sc - Tp（工站与服务器时间差）
-            Duration gS = Duration.between(postT, serverCur);
-
-            startS = serverCur.minus(gS).minus(gW);
-            endS   = serverCur.minus(gS);
-        }
-
-        return TimeCalibrateResult
-                .builder()
-                .startS(startS)
-                .endS(endS)
-                .postS(serverCur)
-                .build();
-    }
-
 
     public Boolean add_auto_adjust(ProductionRecordDto productionRecordDto) {
         MoAutoAdjustInfo moAutoAdjustInfo = MoAutoAdjustInfo.builder().
@@ -593,18 +519,14 @@ public class ProcessStepProductionRecordsServiceImpl implements IProcessStepProd
      * 创建并保存 MoProcessStepProductionResult，如果需要则返回其ID。
      */
     public Long createAndSaveProcessStepProductionResult(ProductionRecordDto productionRecordDto) {
-
-        TimeCalibrateResult timeCalibrateResult = updateTimeByPostTime(productionRecordDto.getStartTime(), productionRecordDto.getEndTime(), productionRecordDto.getPostTime());
         if (productionRecordDto.getSkipCommonRecord() == 0) {
-            Gson gson = new Gson();
             MoProcessStepProductionResult moProcessStepProductionResult = MoProcessStepProductionResult.builder()
                     .stepType(productionRecordDto.getStepType())
                     .stepTypeNo(productionRecordDto.getStepTypeNo())
                     .productSn(productionRecordDto.getProductSn())
                     .productBatchNo(productionRecordDto.getProductBatchNo())
-                    .startTime(timeCalibrateResult.getStartS())
-                    .endTime(timeCalibrateResult.getEndS())
-                    .postTime(timeCalibrateResult.getPostS())
+                    .startTime(updateTimeByPostTime(productionRecordDto.getStartTime(), productionRecordDto.getPostTime()))
+                    .endTime(updateTimeByPostTime(productionRecordDto.getEndTime(), productionRecordDto.getPostTime()))
                     .errorCode(parseIntOrThrow(productionRecordDto.getErrorNo(), ResultCodeEnum.INVALID_ERROR_NO))
                     .ngReason(productionRecordDto.getError())
                     .softwareTool(productionRecordDto.getSoftwareTool())
@@ -613,7 +535,6 @@ public class ProcessStepProductionRecordsServiceImpl implements IProcessStepProd
                     .operator(productionRecordDto.getOperator())
                     .engineeringParamsId(productionRecordDto.getEngineeringParamsId())
                     .flowParamsId(productionRecordDto.getFlowParamsId())
-                    .paramSetId(gson.toJson(productionRecordDto.getParamSetId()))
                     .build();
             moProcessStepProductionResultService.save(moProcessStepProductionResult);
             return moProcessStepProductionResult.getId();

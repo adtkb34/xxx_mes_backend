@@ -1,7 +1,6 @@
 package com.metoak.mes.params.service.impl;
 
 import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
-import com.baomidou.mybatisplus.core.conditions.update.LambdaUpdateWrapper;
 import com.baomidou.mybatisplus.core.conditions.update.UpdateWrapper;
 import com.baomidou.mybatisplus.extension.service.impl.ServiceImpl;
 import com.fasterxml.jackson.core.JsonProcessingException;
@@ -11,7 +10,7 @@ import com.metoak.mes.common.MOException;
 import com.metoak.mes.common.result.Result;
 import com.metoak.mes.common.result.ResultCodeEnum;
 import com.metoak.mes.entity.MoProcessFlow;
-import com.metoak.mes.entity.MoProduceOrder;
+import com.metoak.mes.workOrder.entity.MoProduceOrder;
 import com.metoak.mes.entity.MoWorkstage;
 import com.metoak.mes.params.dto.ParamDetailCreateDto;
 import com.metoak.mes.params.dto.ParamsUploadRequest;
@@ -22,18 +21,15 @@ import com.metoak.mes.params.mapper.MoParamsDetailMapper;
 import com.metoak.mes.params.service.IMoParamsBaseService;
 import com.metoak.mes.params.service.IMoParamsDetailService;
 import com.metoak.mes.service.IMoProcessFlowService;
-import com.metoak.mes.service.IMoProduceOrderService;
+import com.metoak.mes.workOrder.service.IMoProduceOrderService;
 import com.metoak.mes.service.IMoWorkstageService;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
-import org.springframework.util.StringUtils;
 
 import java.time.LocalDateTime;
-import java.util.Comparator;
 import java.util.Iterator;
 import java.util.List;
 import java.util.Map;
-import java.util.Objects;
 import java.util.stream.Collectors;
 
 /**
@@ -60,8 +56,6 @@ public class MoParamsDetailServiceImpl extends ServiceImpl<MoParamsDetailMapper,
     private IMoProduceOrderService moProduceOrderService;
 
     private final ObjectMapper objectMapper = new ObjectMapper();
-
-    private static final int DEFAULT_INACTIVE_STATUS = 0;
 
     @Override
     public Result<Long> saveDetail(ParamDetailCreateDto createDto) {
@@ -91,33 +85,6 @@ public class MoParamsDetailServiceImpl extends ServiceImpl<MoParamsDetailMapper,
         return Result.ok(paramsDetail.getId());
     }
 
-    @Override
-    public Long saveParamsWithHash(String params, String paramHash) {
-        try {
-            objectMapper.readTree(params);
-        } catch (JsonProcessingException e) {
-            throw new MOException(ResultCodeEnum.PARAMS_INVALID_JSON);
-        }
-
-        if (StringUtils.hasText(paramHash)) {
-            MoParamsDetail existingDetail = lambdaQuery()
-                    .eq(MoParamsDetail::getParamHash, paramHash)
-                    .one();
-            if (existingDetail != null) {
-                return existingDetail.getId();
-            }
-        }
-
-        MoParamsDetail paramsDetail = new MoParamsDetail();
-        paramsDetail.setParams(params);
-        paramsDetail.setParamHash(paramHash);
-        paramsDetail.setIsActive(DEFAULT_INACTIVE_STATUS);
-        paramsDetail.setCreatedAt(LocalDateTime.now());
-        save(paramsDetail);
-
-        return paramsDetail.getId();
-    }
-
     public List<MoParamsDetail> listByBaseId(Long baseId) {
         return lambdaQuery()
                 .eq(MoParamsDetail::getBaseId, baseId)
@@ -141,9 +108,6 @@ public class MoParamsDetailServiceImpl extends ServiceImpl<MoParamsDetailMapper,
         }
         if (ParamTypeEnum.WORK_ORDER.getCode().equals(type)) {
             return bindWorkOrder(base, detailId);
-        }
-        if (ParamTypeEnum.ENGINEERING.getCode().equals(type)) {
-            return true;
         }
         return false;
     }

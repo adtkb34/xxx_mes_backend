@@ -1,6 +1,5 @@
 package com.metoak.mes.service.impl;
 
-import com.baomidou.mybatisplus.core.conditions.update.LambdaUpdateWrapper;
 import com.fasterxml.jackson.core.JsonProcessingException;
 import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
@@ -13,10 +12,9 @@ import com.metoak.mes.params.entity.MoParamsDetail;
 import com.metoak.mes.params.enums.ParamTypeEnum;
 import com.metoak.mes.params.mapper.MoParamsDetailMapper;
 import com.metoak.mes.params.service.IMoParamsBaseService;
-import com.metoak.mes.params.service.IMoParamsDetailService;
 import com.metoak.mes.params.service.impl.MoParamsDetailServiceImpl;
 import com.metoak.mes.service.IMoProcessFlowService;
-import com.metoak.mes.service.IMoProduceOrderService;
+import com.metoak.mes.workOrder.service.IMoProduceOrderService;
 import com.metoak.mes.service.IMoWorkstageService;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
@@ -25,7 +23,6 @@ import org.mockito.Mock;
 import org.mockito.Spy;
 import org.mockito.junit.jupiter.MockitoExtension;
 
-import java.lang.reflect.Method;
 import java.util.Collections;
 import java.util.List;
 

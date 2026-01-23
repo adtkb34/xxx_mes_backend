@@ -1,16 +1,13 @@
 package com.metoak.mes.controller;
 
-import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.metoak.mes.dto.ParamsBaseDto;
 import com.metoak.mes.params.controller.ParamsController;
 import com.metoak.mes.params.entity.MoParamsBase;
-import com.metoak.mes.params.entity.MoParamsDetail;
-import com.metoak.mes.params.enums.ParamTypeEnum;
 import com.metoak.mes.params.service.IMoParamsBaseService;
 import com.metoak.mes.params.service.IMoParamsDetailService;
 import com.metoak.mes.service.IMoBeamInfoService;
-import com.metoak.mes.service.IMoProduceOrderService;
+import com.metoak.mes.workOrder.service.IMoProduceOrderService;
 import com.metoak.mes.service.IMoTagInfoService;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -20,7 +17,6 @@ import org.springframework.http.MediaType;
 import org.springframework.test.web.servlet.MockMvc;
 
 import java.time.LocalDateTime;
-import java.util.Collections;
 
 import static org.mockito.ArgumentMatchers.*;
 import static org.mockito.Mockito.when;

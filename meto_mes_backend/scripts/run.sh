@@ -117,7 +117,7 @@ run_package() {
     version=$(git describe --tags --dirty --always | sed 's/^v//')
     export MES_RELEASE_VERSION="$version"
     mvn versions:set -DnewVersion="$version"
-    mvn clean package -DskipTests
+    mvn clean package
     JAR_PATH="$PROJECT_DIR/target/$(ls target/*.jar | xargs -n 1 basename | head -n 1)"
 
     echo "🏗️  [PACKAGE] 构建完成"

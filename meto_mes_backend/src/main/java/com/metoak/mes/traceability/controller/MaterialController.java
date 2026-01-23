@@ -2,6 +2,8 @@ package com.metoak.mes.traceability.controller;
 
 import com.metoak.mes.common.result.Result;
 import com.metoak.mes.k3Cloud.service.IK3MaterialService;
+import com.metoak.mes.traceability.service.IBomItemService;
+import com.metoak.mes.traceability.service.IMaterialBatchService;
 import com.metoak.mes.traceability.service.IMaterialService;
 import com.metoak.mes.traceability.vo.MaterialBindVo;
 import com.metoak.mes.traceability.vo.MaterialVo;
@@ -12,6 +14,7 @@ import org.springframework.web.bind.annotation.*;
 
 import java.time.LocalDateTime;
 import java.util.List;
+import java.util.Set;
 
 @RestController
 @RequestMapping("/api/mes/v1/materials")
@@ -25,22 +28,40 @@ public class MaterialController {
     @Autowired
     private IK3MaterialService k3MaterialService;
 
+    @Autowired
+    private IBomItemService bomItemService;
+
+    @Autowired
+    private IMaterialBatchService materialBatchService;
+
     @GetMapping("/fromWorkOrder")
     @Operation(summary = "从工单获取获取物料列表")
     public Result<List<MaterialVo>> listMaterialsFromWorkOrder() throws Exception {
-        return Result.ok(k3MaterialService.listMaterialsFromWorkOrder());
+        return Result.ok(materialService.listMaterialsFromWorkOrder());
     }
 
     @GetMapping("/{materialCode}/bom")
     @Operation(summary = "通过物料料号获取BOM")
-    public Result<List<MaterialVo>> listBomByMaterialCode(@PathVariable String materialCode) throws Exception {
-        return Result.ok(k3MaterialService.getBomByMaterialCode(materialCode));
+    public Result<List<MaterialVo>> listBomByMaterialCode(@PathVariable String materialCode) {
+        return Result.ok(bomItemService.getMaterialVoListByMaterialCode(materialCode));
+    }
+
+    @PostMapping("/{materialCode}/bom/sync")
+    @Operation(summary = "从金蝶K3同步指定物料的BOM")
+    public Result<Boolean> syncBomFromK3(@PathVariable String materialCode) throws Exception {
+        return Result.ok(bomItemService.syncBomFromK3(materialCode));
     }
 
     @GetMapping("/{materialCode}/batches")
     @Operation(summary = "通过物料编号获取物料批次号")
-    public Result<List<String>> listBatchesByMaterialCode(@PathVariable String materialCode) throws Exception {
-        return Result.ok(k3MaterialService.getBatchesByMaterialCode(materialCode));
+    public Result<Set<String>> listBatchesByMaterialCode(@PathVariable String materialCode) throws Exception {
+        return Result.ok(materialBatchService.getBatchesByMaterialCode(materialCode));
+    }
+
+    @PostMapping("/{materialCode}/batches/sync")
+    @Operation(summary = "从金蝶K3同步指定物料的批次号")
+    public Result<Boolean> syncMaterialBatchFromK3(@PathVariable String materialCode) throws Exception {
+        return Result.ok(materialBatchService.syncMaterialBatchFromK3(materialCode));
     }
 
     @DeleteMapping("/deleteBinding")

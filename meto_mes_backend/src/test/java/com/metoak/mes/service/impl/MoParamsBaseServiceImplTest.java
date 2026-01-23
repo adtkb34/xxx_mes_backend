@@ -17,6 +17,8 @@ import com.metoak.mes.params.vo.ParamsContainer;
 import com.metoak.mes.params.vo.ParamsNode;
 import com.metoak.mes.params.vo.ParamsPayload;
 import com.metoak.mes.service.*;
+import com.metoak.mes.workOrder.entity.MoProduceOrder;
+import com.metoak.mes.workOrder.service.IMoProduceOrderService;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.InjectMocks;
@@ -707,8 +709,8 @@ public class MoParamsBaseServiceImplTest {
         assertNotNull(result);
 
         ParamsContainer params = result.getData().getParams();
-        assertNotNull(params.getGeneral());
-        assertEquals("100", params.getGeneral().getId());
+        assertNotNull(params.getFlow());
+        assertEquals("100", params.getFlow().getId());
     }
 
     @Test

@@ -3,22 +3,25 @@ package com.metoak.mes.traceability.service.impl;
 import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
 import com.kingdee.bos.webapi.sdk.K3CloudApi;
 import com.metoak.mes.common.MOException;
-import com.metoak.mes.common.dto.SnSequence;
-import com.metoak.mes.common.result.ResultCodeEnum;
-import com.metoak.mes.common.util.SnParseUtil;
 import com.metoak.mes.entity.MoMaterialBinding;
+import com.metoak.mes.workOrder.entity.MoProduceOrder;
+import com.metoak.mes.k3Cloud.service.IK3MaterialService;
 import com.metoak.mes.mapper.MoMaterialBindingMapper;
 import com.metoak.mes.service.IMoMaterialBindingService;
+import com.metoak.mes.workOrder.service.IMoProduceOrderService;
+import com.metoak.mes.traceability.service.IMaterialBatchService;
 import com.metoak.mes.traceability.service.IMaterialService;
 import com.metoak.mes.traceability.vo.MaterialBindVo;
+import com.metoak.mes.traceability.vo.MaterialVo;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
 import java.time.LocalDateTime;
-import java.util.ArrayList;
+import java.util.Comparator;
 import java.util.List;
 import java.util.regex.Pattern;
+import java.util.stream.Collectors;
 
 import static com.metoak.mes.common.util.SnParseUtil.generateSn;
 
@@ -47,6 +50,15 @@ public class MaterialServiceImpl implements IMaterialService {
 
     @Autowired
     private MoMaterialBindingMapper moMaterialBindingMapper;
+
+    @Autowired
+    private IK3MaterialService k3MaterialService;
+
+    @Autowired
+    private IMaterialBatchService materialBatchService;
+
+    @Autowired
+    private IMoProduceOrderService moProduceOrderService;
 
     @Override
     public boolean deleteBindingInfo(String productSn, String materialCode, Integer count) throws Exception {
@@ -82,5 +94,32 @@ public class MaterialServiceImpl implements IMaterialService {
         return moMaterialBindingMapper.getBindings(materialCode, cameraSn,
                 startTime, endTime);
     }
+
+    @Override
+    public List<MaterialVo> listMaterialsFromWorkOrder() {
+        List<MoProduceOrder> orders = moProduceOrderService.list();
+
+        return orders.stream()
+                .map(item -> {
+                    MaterialVo vo = new MaterialVo();
+                    vo.setMaterialName(item.getMaterialName());
+                    vo.setMaterialCode(item.getMaterialCode());
+                    return vo;
+                })
+                // 去重：按 materialCode
+                .collect(Collectors.toMap(
+                        MaterialVo::getMaterialCode,
+                        vo -> vo,
+                        (existing, replacement) -> existing
+                ))
+                .values().stream()
+                // 按 materialCode 排序
+                .sorted(Comparator.comparing(
+                        MaterialVo::getMaterialCode,
+                        Comparator.nullsLast(String::compareTo)
+                ))
+                .toList();
+    }
+
 
 }

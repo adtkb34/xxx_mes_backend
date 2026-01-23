@@ -100,8 +100,6 @@ public class ProductionRecordDto {
 
     private Long flowParamsId;
 
-    private List<Long> paramSetId;
-
     private Integer skipCommonRecord = 0;
 
     private Integer count = 1;

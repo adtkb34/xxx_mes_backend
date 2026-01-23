@@ -10,7 +10,5 @@ public class ParamsContainer {
 
     private ParamsNode flow;
 
-    private ParamsNode general;
-
     private List<ParamsNode> steps;
 }

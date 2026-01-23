@@ -3,10 +3,9 @@ package com.metoak.mes.controller;
 import com.baomidou.mybatisplus.core.conditions.update.LambdaUpdateWrapper;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.metoak.mes.common.result.Result;
-import com.metoak.mes.dto.ProcessFlowDto;
 import com.metoak.mes.dto.WorkOrderDto;
-import com.metoak.mes.entity.MoProduceOrder;
-import com.metoak.mes.service.IMoProduceOrderService;
+import com.metoak.mes.workOrder.entity.MoProduceOrder;
+import com.metoak.mes.workOrder.service.IMoProduceOrderService;
 import io.swagger.v3.oas.annotations.Operation;
 import jakarta.validation.Valid;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -30,8 +29,8 @@ import java.util.stream.Collectors;
  * @author xukaiwen
  * @since 2024-10-14 09:43:16
  */
-@RestController
-@RequestMapping("/api/mes/v1/workOrders")
+//@RestController
+//@RequestMapping("/api/mes/v1/workOrders")
 public class WorkOrderController {
 
     @Autowired

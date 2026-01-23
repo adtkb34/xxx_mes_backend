@@ -1,17 +1,13 @@
 package com.metoak.mes.entity;
 
 import com.baomidou.mybatisplus.annotation.IdType;
-import com.baomidou.mybatisplus.annotation.TableField;
 import com.baomidou.mybatisplus.annotation.TableId;
 import com.baomidou.mybatisplus.annotation.TableName;
 import java.io.Serializable;
 import java.time.LocalDateTime;
-import java.util.List;
-
 import io.swagger.annotations.ApiModel;
 import lombok.AllArgsConstructor;
 import lombok.Builder;
-import lombok.Data;
 import lombok.NoArgsConstructor;
 
 /**
@@ -22,7 +18,6 @@ import lombok.NoArgsConstructor;
  * @author kevin
  * @since 2025-07-02 10:06:22
  */
-@Data
 @Builder
 @AllArgsConstructor
 @NoArgsConstructor
@@ -53,8 +48,6 @@ public class MoProcessStepProductionResult implements Serializable {
 
     private LocalDateTime endTime;
 
-    private LocalDateTime postTime;
-
     private String operator;
 
     private String softwareTool;
@@ -64,9 +57,6 @@ public class MoProcessStepProductionResult implements Serializable {
     private Long engineeringParamsId;
 
     private Long flowParamsId;
-
-    @TableField("param_set_id")
-    private String paramSetId;
 
     public Long getId() {
         return id;
@@ -172,7 +162,6 @@ public class MoProcessStepProductionResult implements Serializable {
         this.softwareToolVersion = softwareToolVersion;
     }
 
-
     @Override
     public String toString() {
         return "MoProcess＿step＿production＿result{" +
@@ -189,7 +178,6 @@ public class MoProcessStepProductionResult implements Serializable {
             ", operator = " + operator +
             ", softwareTool = " + softwareTool +
             ", softwareToolVersion = " + softwareToolVersion +
-            ", paramSetId = " + paramSetId +
         "}";
     }
 }

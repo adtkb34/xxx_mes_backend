@@ -20,6 +20,8 @@ import com.metoak.mes.params.vo.ParamsContainer;
 import com.metoak.mes.params.vo.ParamsNode;
 import com.metoak.mes.params.vo.ParamsPayload;
 import com.metoak.mes.service.*;
+import com.metoak.mes.workOrder.entity.MoProduceOrder;
+import com.metoak.mes.workOrder.service.IMoProduceOrderService;
 import org.springframework.beans.BeanUtils;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.context.annotation.Lazy;
@@ -278,7 +280,7 @@ public class MoParamsBaseServiceImpl extends ServiceImpl<MoParamsBaseMapper, MoP
         ParamsContainer container = new ParamsContainer();
 
         if (id != null) {
-            container.setGeneral(
+            container.setFlow(
                     buildNodeByDetailId(id)
             );
         }
