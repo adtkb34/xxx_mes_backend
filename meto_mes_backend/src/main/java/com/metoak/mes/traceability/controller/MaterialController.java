@@ -5,6 +5,7 @@ import com.metoak.mes.k3Cloud.service.IK3MaterialService;
 import com.metoak.mes.traceability.service.IBomItemService;
 import com.metoak.mes.traceability.service.IMaterialBatchService;
 import com.metoak.mes.traceability.service.IMaterialService;
+import com.metoak.mes.traceability.service.IMoMaterialService;
 import com.metoak.mes.traceability.vo.MaterialBindVo;
 import com.metoak.mes.traceability.vo.MaterialVo;
 import io.swagger.v3.oas.annotations.Operation;
@@ -34,6 +35,9 @@ public class MaterialController {
     @Autowired
     private IMaterialBatchService materialBatchService;
 
+    @Autowired
+    private IMoMaterialService moMaterialService;
+
     @GetMapping("/fromWorkOrder")
     @Operation(summary = "从工单获取获取物料列表")
     public Result<List<MaterialVo>> listMaterialsFromWorkOrder() throws Exception {
@@ -62,6 +66,12 @@ public class MaterialController {
     @Operation(summary = "从金蝶K3同步指定物料的批次号")
     public Result<Boolean> syncMaterialBatchFromK3(@PathVariable String materialCode) throws Exception {
         return Result.ok(materialBatchService.syncMaterialBatchFromK3(materialCode));
+    }
+
+    @PostMapping("/bdMaterial/sync")
+    @Operation(summary = "从金蝶K3同步BD_MATERIAL物料主数据到本地")
+    public Result<Integer> syncBdMaterialToLocal() throws Exception {
+        return Result.ok(moMaterialService.syncFromBdMaterial());
     }
 
     @DeleteMapping("/deleteBinding")
