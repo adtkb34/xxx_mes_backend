@@ -125,14 +125,14 @@ public class K3MaterialServiceImpl implements IK3MaterialService {
                 // 编码/名称/基本信息
                 "FNumber",
                 "FName",
-                "FHelpCode",
+                "FMnemonicCode",
                 "FOldNumber",
                 "FBarCode",
                 "FDescription",
-                "FMaterialProperty",
-                "FIsConfig",
-                "FIsFeatureItemChild",
-                "FIsSuite",
+                "FErpClsID",
+                "FCONFIGTYPE",
+                "FFeatureItem",
+                "FSuite",
                 "FSpecification",
                 "FBaseUnitId.FName",
 
@@ -144,16 +144,11 @@ public class K3MaterialServiceImpl implements IK3MaterialService {
                 "FWidth",
                 "FHeight",
                 "FVolume",
-                "FSizeUnitId.FName",
+                "FVOLUMEUNITID.FName",
 
                 // 状态/其他
                 "FDocumentStatus",
                 "FForbidStatus",
-                "FForbidReason",
-                "FMaterialAcknowledge",
-                "FAcknowledgeValidTo",
-                "FMoistureSensitiveLevel",
-                "FIsUsed"
         );
 
         List<List<Object>> lists = api.executeBillQuery("{\n" +
@@ -161,7 +156,7 @@ public class K3MaterialServiceImpl implements IK3MaterialService {
                 "  \"FieldKeys\": \"" + fieldKeys + "\"\n" +
                 "}"
         );
-
+        System.out.println(lists);
         return lists.stream()
                 .map(row -> BdMaterialVo.builder()
                         .createOrgNumber(asString(row, 0))
