@@ -5,6 +5,7 @@ import com.kingdee.bos.webapi.sdk.K3CloudApi;
 import com.metoak.mes.common.MOException;
 import com.metoak.mes.common.result.ResultCodeEnum;
 import com.metoak.mes.entity.MoMaterialBinding;
+import com.metoak.mes.k3Cloud.vo.BdMaterialVo;
 import com.metoak.mes.k3Cloud.service.IK3MaterialService;
 import com.metoak.mes.mapper.MoMaterialBindingMapper;
 import com.metoak.mes.service.IMoMaterialBindingService;
@@ -103,6 +104,109 @@ public class K3MaterialServiceImpl implements IK3MaterialService {
         return lists.stream()
                 .map(item -> String.valueOf(item.get(0)))
                 .toList();
+    }
+
+    @Override
+    public List<BdMaterialVo> listMaterialsFromBdMaterial() throws Exception {
+        api = new K3CloudApi();
+
+        // NOTE:
+        // FieldKeys 依赖金蝶 K3Cloud 的 BD_MATERIAL 字段定义；若你们环境字段名不同，可在这里调整。
+        // 目前按“创建组织/使用组织/物料分组/编码/名称/基本信息/重量尺寸/状态”选择了常见字段。
+        String fieldKeys = String.join(",",
+                // 组织/分组
+                "FCreateOrgId.FNumber",
+                "FCreateOrgId.FName",
+                "FUseOrgId.FNumber",
+                "FUseOrgId.FName",
+                "FMaterialGroup.FNumber",
+                "FMaterialGroup.FName",
+
+                // 编码/名称/基本信息
+                "FNumber",
+                "FName",
+                "FHelpCode",
+                "FOldNumber",
+                "FBarCode",
+                "FDescription",
+                "FMaterialProperty",
+                "FIsConfig",
+                "FIsFeatureItemChild",
+                "FIsSuite",
+                "FSpecification",
+                "FBaseUnitId.FName",
+
+                // 重量/尺寸
+                "FNetWeight",
+                "FGrossWeight",
+                "FWeightUnitId.FName",
+                "FLength",
+                "FWidth",
+                "FHeight",
+                "FVolume",
+                "FSizeUnitId.FName",
+
+                // 状态/其他
+                "FDocumentStatus",
+                "FForbidStatus",
+                "FForbidReason",
+                "FMaterialAcknowledge",
+                "FAcknowledgeValidTo",
+                "FMoistureSensitiveLevel",
+                "FIsUsed"
+        );
+
+        List<List<Object>> lists = api.executeBillQuery("{\n" +
+                "  \"FormId\": \"BD_MATERIAL\",\n" +
+                "  \"FieldKeys\": \"" + fieldKeys + "\"\n" +
+                "}"
+        );
+
+        return lists.stream()
+                .map(row -> BdMaterialVo.builder()
+                        .createOrgNumber(asString(row, 0))
+                        .createOrgName(asString(row, 1))
+                        .useOrgNumber(asString(row, 2))
+                        .useOrgName(asString(row, 3))
+                        .materialGroupNumber(asString(row, 4))
+                        .materialGroupName(asString(row, 5))
+                        .materialNumber(asString(row, 6))
+                        .materialName(asString(row, 7))
+                        .helpCode(asString(row, 8))
+                        .oldMaterialNumber(asString(row, 9))
+                        .barcode(asString(row, 10))
+                        .description(asString(row, 11))
+                        .materialProperty(asString(row, 12))
+                        .configProduction(asString(row, 13))
+                        .featureItemChild(asString(row, 14))
+                        .suite(asString(row, 15))
+                        .specification(asString(row, 16))
+                        .baseUnit(asString(row, 17))
+                        .netWeight(asString(row, 18))
+                        .grossWeight(asString(row, 19))
+                        .weightUnit(asString(row, 20))
+                        .length(asString(row, 21))
+                        .width(asString(row, 22))
+                        .height(asString(row, 23))
+                        .volume(asString(row, 24))
+                        .sizeUnit(asString(row, 25))
+                        .documentStatus(asString(row, 26))
+                        .forbidStatus(asString(row, 27))
+                        .forbidReason(asString(row, 28))
+                        .materialAcknowledgement(asString(row, 29))
+                        .acknowledgementValidTo(asString(row, 30))
+                        .moistureSensitiveLevel(asString(row, 31))
+                        .isUsed(asString(row, 32))
+                        .build())
+                .toList();
+    }
+
+    private String asString(List<Object> row, int index) {
+        if (row == null || index < 0 || index >= row.size()) {
+            return null;
+        }
+        Object value = row.get(index);
+        return value == null ? null : String.valueOf(value);
     }
 
 }
