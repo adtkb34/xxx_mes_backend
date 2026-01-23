@@ -148,7 +148,7 @@ public class K3MaterialServiceImpl implements IK3MaterialService {
 
                 // 状态/其他
                 "FDocumentStatus",
-                "FForbidStatus",
+                "FForbidStatus"
         );
 
         List<List<Object>> lists = api.executeBillQuery("{\n" +
@@ -156,7 +156,6 @@ public class K3MaterialServiceImpl implements IK3MaterialService {
                 "  \"FieldKeys\": \"" + fieldKeys + "\"\n" +
                 "}"
         );
-        System.out.println(lists);
         return lists.stream()
                 .map(row -> BdMaterialVo.builder()
                         .createOrgNumber(asString(row, 0))
@@ -167,16 +166,21 @@ public class K3MaterialServiceImpl implements IK3MaterialService {
                         .materialGroupName(asString(row, 5))
                         .materialNumber(asString(row, 6))
                         .materialName(asString(row, 7))
+                        // 当前 fieldKeys: FMnemonicCode
                         .helpCode(asString(row, 8))
                         .oldMaterialNumber(asString(row, 9))
                         .barcode(asString(row, 10))
                         .description(asString(row, 11))
+
+                        // 当前 fieldKeys: FErpClsID / FCONFIGTYPE / FFeatureItem / FSuite
                         .materialProperty(asString(row, 12))
                         .configProduction(asString(row, 13))
                         .featureItemChild(asString(row, 14))
                         .suite(asString(row, 15))
+
                         .specification(asString(row, 16))
                         .baseUnit(asString(row, 17))
+
                         .netWeight(asString(row, 18))
                         .grossWeight(asString(row, 19))
                         .weightUnit(asString(row, 20))
@@ -184,14 +188,12 @@ public class K3MaterialServiceImpl implements IK3MaterialService {
                         .width(asString(row, 22))
                         .height(asString(row, 23))
                         .volume(asString(row, 24))
+
+                        // 当前 fieldKeys: FVOLUMEUNITID.FName（如需“尺寸单位”，应改为 FSizeUnitId.FName）
                         .sizeUnit(asString(row, 25))
+
                         .documentStatus(asString(row, 26))
                         .forbidStatus(asString(row, 27))
-                        .forbidReason(asString(row, 28))
-                        .materialAcknowledgement(asString(row, 29))
-                        .acknowledgementValidTo(asString(row, 30))
-                        .moistureSensitiveLevel(asString(row, 31))
-                        .isUsed(asString(row, 32))
                         .build())
                 .toList();
     }
