@@ -39,14 +39,14 @@ public class MoMaterial {
     private String specification;
     private String baseUnit;
 
-    private String netWeight;
-    private String grossWeight;
+    private Double netWeight;
+    private Double grossWeight;
     private String weightUnit;
 
-    private String length;
-    private String width;
-    private String height;
-    private String volume;
+    private Double length;
+    private Double width;
+    private Double height;
+    private Double volume;
     private String sizeUnit;
 
     private String documentStatus;

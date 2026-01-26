@@ -75,13 +75,14 @@ public class MoMaterialServiceImpl extends ServiceImpl<MoMaterialMapper, MoMater
                     m.setSuite(v.getSuite());
                     m.setSpecification(v.getSpecification());
                     m.setBaseUnit(v.getBaseUnit());
-                    m.setNetWeight(v.getNetWeight());
-                    m.setGrossWeight(v.getGrossWeight());
+                    // 数值类型字段异常处理
+                    try { m.setNetWeight(v.getNetWeight() == null ? null : Double.valueOf(v.getNetWeight())); } catch (Exception ignore) {}
+                    try { m.setGrossWeight(v.getGrossWeight() == null ? null : Double.valueOf(v.getGrossWeight())); } catch (Exception ignore) {}
                     m.setWeightUnit(v.getWeightUnit());
-                    m.setLength(v.getLength());
-                    m.setWidth(v.getWidth());
-                    m.setHeight(v.getHeight());
-                    m.setVolume(v.getVolume());
+                    try { m.setLength(v.getLength() == null ? null : Double.valueOf(v.getLength())); } catch (Exception ignore) {}
+                    try { m.setWidth(v.getWidth() == null ? null : Double.valueOf(v.getWidth())); } catch (Exception ignore) {}
+                    try { m.setHeight(v.getHeight() == null ? null : Double.valueOf(v.getHeight())); } catch (Exception ignore) {}
+                    try { m.setVolume(v.getVolume() == null ? null : Double.valueOf(v.getVolume())); } catch (Exception ignore) {}
                     m.setSizeUnit(v.getSizeUnit());
                     m.setDocumentStatus(v.getDocumentStatus());
                     m.setForbidStatus(v.getForbidStatus());
