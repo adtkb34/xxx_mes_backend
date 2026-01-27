@@ -90,7 +90,7 @@ public class MoMaterialServiceImpl extends ServiceImpl<MoMaterialMapper, MoMater
                     m.setMaterialAcknowledgement(v.getMaterialAcknowledgement());
                     m.setAcknowledgementValidTo(v.getAcknowledgementValidTo());
                     m.setMoistureSensitiveLevel(v.getMoistureSensitiveLevel());
-                    m.setIsUsed(v.getIsUsed());
+                    m.setIsUsed(parseIntSafe(v.getIsUsed()));
 
                     Long id = null;
                     if (v.getK3Id() != null) {
@@ -112,5 +112,13 @@ public class MoMaterialServiceImpl extends ServiceImpl<MoMaterialMapper, MoMater
 
     private String keyOf(String useOrgNumber, String materialNumber) {
         return (useOrgNumber == null ? "" : useOrgNumber.trim()) + "|" + materialNumber.trim();
+    }
+
+    private Integer parseIntSafe(String value) {
+        try {
+            return value == null || value.isBlank() ? null : Integer.valueOf(value.trim());
+        } catch (Exception ignored) {
+            return null;
+        }
     }
 }

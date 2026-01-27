@@ -88,10 +88,10 @@ public class BomItemServiceImpl extends ServiceImpl<BomItemMapper, BomItem> impl
                     item.setMaterialName(vo.getMaterialName());
                     item.setQuantity(vo.getQuantity());
                     item.setSpecification(vo.getSpecification());
-                    item.setMaterialType(vo.getMaterialType());
-                    item.setSupplyType(vo.getSupplyType());
+                    item.setMaterialType(parseIntSafe(vo.getMaterialType()));
+                    item.setSupplyType(parseIntSafe(vo.getSupplyType()));
                     item.setUnitId(parseIntSafe(vo.getUnitId()));
-                    item.setDosageType(vo.getDosageType());
+                    item.setDosageType(parseIntSafe(vo.getDosageType()));
                     item.setFixScrapQty(vo.getFixScrapQty() != null ? BigDecimal.valueOf(vo.getFixScrapQty()) : null);
                     item.setScrapRate(vo.getScrapRate() != null ? BigDecimal.valueOf(vo.getScrapRate()) : null);
                     item.setMemo(vo.getMemo());

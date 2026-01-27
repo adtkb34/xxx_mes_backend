@@ -56,7 +56,7 @@ public class MoMaterial {
     private String materialAcknowledgement;
     private String acknowledgementValidTo;
     private String moistureSensitiveLevel;
-    private String isUsed;
+    private Integer isUsed;
 
     private Timestamp createdAt;
     private Timestamp updatedAt;

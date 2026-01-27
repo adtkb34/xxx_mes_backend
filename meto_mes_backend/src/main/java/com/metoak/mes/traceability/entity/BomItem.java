@@ -17,10 +17,10 @@ public class BomItem {
     private String materialName;
     private Integer quantity;
     private String specification;
-    private String materialType;
-    private String supplyType;
+    private Integer materialType;
+    private Integer supplyType;
     private Integer unitId;
-    private String dosageType;
+    private Integer dosageType;
     private BigDecimal fixScrapQty;
     private BigDecimal scrapRate;
     private String memo;
