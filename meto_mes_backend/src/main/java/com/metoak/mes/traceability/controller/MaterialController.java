@@ -68,7 +68,7 @@ public class MaterialController {
         return Result.ok(materialBatchService.syncMaterialBatchFromK3(materialCode));
     }
 
-    @PostMapping("/bdMaterial/sync")
+    @PostMapping("/sync")
     @Operation(summary = "从金蝶K3同步BD_MATERIAL物料主数据到本地")
     public Result<Integer> syncBdMaterialToLocal() throws Exception {
         return Result.ok(moMaterialService.syncFromBdMaterial());
