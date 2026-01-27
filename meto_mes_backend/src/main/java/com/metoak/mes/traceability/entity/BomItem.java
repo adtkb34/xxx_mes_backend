@@ -19,12 +19,10 @@ public class BomItem {
     private String specification;
     private String materialType;
     private String supplyType;
-    private String unitId;
+    private Integer unitId;
     private String dosageType;
     private BigDecimal fixScrapQty;
     private BigDecimal scrapRate;
-    private String childSupplyOrgId;
-    private String bomId;
     private String memo;
     private Timestamp createdAt;
     private Timestamp updatedAt;
