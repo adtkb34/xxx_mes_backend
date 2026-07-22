@@ -7,6 +7,8 @@ import com.metoak.mes.service.IMoWorkstageService;
 import com.baomidou.mybatisplus.extension.service.impl.ServiceImpl;
 import org.springframework.stereotype.Service;
 
+import java.util.List;
+
 /**
  * <p>
  * 工序表 服务实现类
@@ -35,7 +37,7 @@ public class MoWorkstageServiceImpl extends ServiceImpl<MoWorkstageMapper, MoWor
     public MoWorkstage getByNo(String stepNo) {
         LambdaQueryWrapper<MoWorkstage> wrapper = new LambdaQueryWrapper<>();
         wrapper.eq(MoWorkstage::getStepTypeNo, stepNo);
-
-        return list(wrapper).get(0);
+        List<MoWorkstage> list = list(wrapper);
+        return list.isEmpty() ? null : list.get(0);
     }
 }
